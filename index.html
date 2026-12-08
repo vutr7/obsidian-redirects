@@ -64,13 +64,24 @@
         for (const f of params.getAll("folder")) {
           if (f.startsWith("/")) uri += "&folder=" + encodeURIComponent(f);
         }
-        // Nur EIN Versuch: mehrere Versuche öffnen in Claude mehrere Chats/Dialoge.
+        // Mehrere Wege nacheinander (wie bei Obsidian), aber abbrechen, sobald Claude
+        // den Fokus übernimmt – sonst öffnen sich mehrere Chats.
         document.querySelector("h1").textContent = "Claude wird geöffnet …";
         const link = document.getElementById("link");
         link.href = uri;
-        document.getElementById("fallback").style.display = "block";
-        window.location.href = uri;
-        setTimeout(() => window.close(), 1500);
+        link.textContent = "Claude öffnen";
+        let opened = false;
+        const stop = () => { opened = true; };
+        window.addEventListener("blur", stop);
+        document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+        const steps = [
+          () => { window.location.href = uri; },
+          () => { const a = document.createElement("a"); a.href = uri; document.body.appendChild(a); a.click(); },
+          () => { const f = document.createElement("iframe"); f.style.display = "none"; f.src = uri; document.body.appendChild(f); }
+        ];
+        steps.forEach((fn, i) => setTimeout(() => { if (!opened) { try { fn(); } catch (e) {} } }, i * 400));
+        setTimeout(() => { document.getElementById("fallback").style.display = "block"; }, 300);
+        setTimeout(() => { if (opened) window.close(); }, 2500);
         return;
       }
 
