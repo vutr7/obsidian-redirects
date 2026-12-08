@@ -55,6 +55,20 @@
         yearly:    "obsidian://adv-uri?vault=MINH%20TRUNG%20VU&commandid=periodic-notes%3Aopen-yearly-note"
       };
 
+      // neu: Claude Desktop (Cowork) mit vorausgefüllter Nachricht öffnen,
+      // z. B. ?claude=Morgenbriefing&folder=/Users/.../Personal%20OS
+      // Claude füllt die Nachricht nur vor; Senden und Ordnerfreigabe bestätigt man selbst.
+      const prompt = params.get("claude");
+      if (prompt !== null) {
+        let uri = "claude://cowork/new?q=" + encodeURIComponent(prompt);
+        for (const f of params.getAll("folder")) {
+          if (f.startsWith("/")) uri += "&folder=" + encodeURIComponent(f);
+        }
+        document.querySelector("h1").textContent = "Claude wird geöffnet …";
+        tryRedirect(uri);
+        return;
+      }
+
       // neu: beliebige Datei öffnen, z. B. ?vault=Personal%20OS&file=02_JOURNAL/2026/...md
       const file = params.get("file");
       if (file) {
@@ -75,7 +89,7 @@
 <body>
   <h1>Redirect läuft …</h1>
   <p id="fallback">
-    Falls Obsidian nicht automatisch startet, bitte
+    Falls die App nicht automatisch startet, bitte
     <a id="link" href="#">hier klicken</a>.
   </p>
   <p id="unknown"><strong>Kein Redirect gefunden.</strong> Beispiele: <code>?t=weekly</code>, <code>?t=monthly</code>, <code>?t=quarterly</code>, <code>?t=yearly</code>, <code>?vault=Personal%20OS&amp;file=Pfad/zur/Datei.md</code></p>
