@@ -71,7 +71,9 @@
         link.href = uri;
         link.textContent = "Claude öffnen";
         let opened = false;
-        const stop = () => { opened = true; };
+        // Tab schließen, sobald Claude übernommen hat (spätestens nach 6 s), damit Chrome nicht offen hängen bleibt.
+        const closeTab = () => { try { window.close(); } catch (e) {} };
+        const stop = () => { if (!opened) { opened = true; setTimeout(closeTab, 800); } };
         window.addEventListener("blur", stop);
         document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
         const steps = [
@@ -81,7 +83,7 @@
         ];
         steps.forEach((fn, i) => setTimeout(() => { if (!opened) { try { fn(); } catch (e) {} } }, i * 400));
         setTimeout(() => { document.getElementById("fallback").style.display = "block"; }, 300);
-        setTimeout(() => { if (opened) window.close(); }, 2500);
+        setTimeout(closeTab, 6000);
         return;
       }
 
