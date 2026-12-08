@@ -55,6 +55,14 @@
         yearly:    "obsidian://adv-uri?vault=MINH%20TRUNG%20VU&commandid=periodic-notes%3Aopen-yearly-note"
       };
 
+      // neu: beliebige Datei öffnen, z. B. ?vault=Personal%20OS&file=02_JOURNAL/2026/...md
+      const file = params.get("file");
+      if (file) {
+        const vault = params.get("vault") || "Personal OS";
+        tryRedirect("obsidian://open?vault=" + encodeURIComponent(vault) + "&file=" + encodeURIComponent(file.replace(/\.md$/, "")));
+        return;
+      }
+
       const target = redirects[t];
       if (!target) {
         document.getElementById('unknown').style.display = 'block';
@@ -70,6 +78,6 @@
     Falls Obsidian nicht automatisch startet, bitte
     <a id="link" href="#">hier klicken</a>.
   </p>
-  <p id="unknown"><strong>Kein Redirect gefunden.</strong> Beispiele: <code>?t=weekly</code>, <code>?t=monthly</code>, <code>?t=quarterly</code>, <code>?t=yearly</code></p>
+  <p id="unknown"><strong>Kein Redirect gefunden.</strong> Beispiele: <code>?t=weekly</code>, <code>?t=monthly</code>, <code>?t=quarterly</code>, <code>?t=yearly</code>, <code>?vault=Personal%20OS&amp;file=Pfad/zur/Datei.md</code></p>
 </body>
 </html>
