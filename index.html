@@ -64,8 +64,13 @@
         for (const f of params.getAll("folder")) {
           if (f.startsWith("/")) uri += "&folder=" + encodeURIComponent(f);
         }
+        // Nur EIN Versuch: mehrere Versuche öffnen in Claude mehrere Chats/Dialoge.
         document.querySelector("h1").textContent = "Claude wird geöffnet …";
-        tryRedirect(uri);
+        const link = document.getElementById("link");
+        link.href = uri;
+        document.getElementById("fallback").style.display = "block";
+        window.location.href = uri;
+        setTimeout(() => window.close(), 1500);
         return;
       }
 
